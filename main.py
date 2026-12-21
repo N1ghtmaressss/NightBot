@@ -695,6 +695,13 @@ class EmbedBuilder(discord.ui.View):
     @discord.ui.button(label="Добавить поле",style=discord.ButtonStyle.secondary,row=1)
     async def add_field(self,interaction:discord.Interaction,button:discord.ui.Button):
         if await self.allowed(interaction):await interaction.response.send_modal(FieldModal(self))
+    @discord.ui.button(label="Убрать последнее поле",style=discord.ButtonStyle.secondary,row=1)
+    async def remove_field(self,interaction:discord.Interaction,button:discord.ui.Button):
+        if not await self.allowed(interaction):return
+        fields=self.data.setdefault("fields",[])
+        removed=bool(fields)
+        if removed:fields.pop()
+        await self.refresh(interaction,"Последнее поле удалено." if removed else "Полей для удаления нет.")
     @discord.ui.button(label="Предпросмотр",style=discord.ButtonStyle.primary,row=1)
     async def preview(self,interaction:discord.Interaction,button:discord.ui.Button):
         if await self.allowed(interaction): await self.refresh(interaction,"Предпросмотр Embed:")
@@ -824,7 +831,9 @@ class OwnerPanel(discord.ui.View):
         if await self.guard(interaction):await interaction.response.send_message(embed=embed("Подтверждение сброса","Сбросить настройки этого сервера? Данные предупреждений и активные временные задачи сохранятся."),view=ResetConfirm(self.owner_id),ephemeral=True)
 
 class ToggleView(discord.ui.View):
-    def __init__(self,owner_id:int,options:list[discord.SelectOption]):super().__init__(timeout=300);self.owner_id=owner_id;self.options=options
+    def __init__(self,owner_id:int,options:list[discord.SelectOption]):
+        super().__init__(timeout=300);self.owner_id=owner_id;self.options=options
+        self.select.options=options
     @discord.ui.select(placeholder="Выберите команду",min_values=1,max_values=1)
     async def select(self,interaction:discord.Interaction,select:discord.ui.Select):
         if interaction.user.id!=interaction.guild.owner_id or interaction.user.id!=self.owner_id:return
