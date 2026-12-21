@@ -17,7 +17,7 @@ from discord.ext import commands, tasks
 from dotenv import load_dotenv
 
 load_dotenv()
-TOKEN = os.getenv("DISCORD_TOKEN", "").strip()
+TOKEN = '25f43e9b4c2864e713b1a6c9401b3aaa9e8ef895c74350518aa486908261a962'
 DB_PATH = os.getenv("DATABASE_PATH", "nightbot.sqlite3")
 MAX_TIMEOUT = timedelta(days=28)
 UTC = timezone.utc
